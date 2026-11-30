@@ -1,0 +1,80 @@
+CARA PAKAI CAROUSEL (SWIPE PAGE) — @risacakep/risabaileys
+============================================================
+
+1. IMPORT
+---------
+import { Carousel, prepareWAMessageMedia } from '@risacakep/risabaileys'
+
+2. PICTURE
+---------
+Setiap kartu carousel WAJIB punya header.imageMessage atau
+header.videoMessage yang sudah di-prepare. Tanpa ini, addCard()
+akan throw.
+
+const { imageMessage: img1 } = await prepareWAMessageMedia(
+  { image: { url: 'https://example.com/halaman1.jpg' } },
+  { upload: sock.waUploadToServer },   // wajib, dari socket
+)
+
+const { imageMessage: img2 } = await prepareWAMessageMedia(
+  { image: { url: 'https://example.com/halaman2.jpg' } },
+  { upload: sock.waUploadToServer },
+)
+
+3. VIDEO HEADER
+---------------
+const { videoMessage } = await prepareWAMessageMedia(
+  { video: { url: 'https://example.com/demo.mp4' } },
+  { upload: sock.waUploadToServer },
+)
+
+4. BUILD & KIRIM
+----------------
+const carousel = new Carousel(sock)
+
+carousel.setBody('Geser untuk melihat halaman:')
+carousel.setFooter('(c) Clarissa Baileys')        // opsional
+
+carousel.addCard({
+  header: { imageMessage: img1 },
+  body:   { text: 'Halaman 1 - Produk' },
+})
+
+carousel.addCard({
+  header: { imageMessage: img2 },
+  body:   { text: 'Halaman 2 - Promo' },
+})
+
+// kartu video (opsional, boleh campur gambar+video)
+carousel.addCard({
+  header: { videoMessage },
+  body:   { text: 'Video demo' },
+})
+
+await carousel.send('628xxx@s.whatsapp.net')
+
+5. ATURAN / BATAS
+-----------------
+- Kartu minimal 2 (jika < 2, build() throw).
+- Setiap kartu WAJIB header.imageMessage ATAU header.videoMessage
+  yang sudah di-prepare.
+- Setiap kartu WAJIB body.text non-kosong.
+- setBody() WAJIB (teks di atas carousel).
+- setFooter() opsional.
+- Platform: HSCROLL_CARDS, messageVersion 1 (otomatis).
+
+6. VERIFY PAYLOAD TANPA KIRIM
+-----------------------------
+const payload = carousel.build()
+// payload.interactiveMessage.carouselMessage.cards
+console.log(JSON.stringify(payload, null, 2))
+
+7. CATATAN PENTING
+------------------
+- prepareWAMessageMedia butuh upload function dari socket
+  (sock.waUploadToServer). Kalau lupa, media tidak ter-upload
+  dan carousel kosong.
+- Carousel masih EXPERIMENTAL: render bisa beda-beda antar
+  versi WA client. Uji di akun test dulu sebelum produksi.
+- Contoh lengkap siap-jalan ada di Example/interactive-demo.js
+  (section 4).

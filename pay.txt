@@ -1,0 +1,138 @@
+case 'pay':
+case 'payment':
+case 'bayar': {
+    LenwyLD()
+    await sleep(200)
+
+    try {
+        const paymentData = [
+            {
+                key: 'dana',
+                title: 'PEMBAYARAN DANA',
+                text: `Nomor: 081234567890
+a.n. Owner Bot
+
+_Kirim sesuai nominal_`,
+                button: '📋 Salin Nomor'
+            },
+            {
+                key: 'ovo',
+                title: 'PEMBAYARAN OVO',
+                text: `Nomor: 081234567890
+a.n. Owner Bot
+
+_Kirim sesuai nominal_`,
+                button: '📋 Salin Nomor'
+            },
+            {
+                key: 'gopay',
+                title: 'PEMBAYARAN GOPAY',
+                text: `Nomor: 081234567890
+a.n. Owner Bot
+
+_Kirim sesuai nominal_`,
+                button: '📋 Salin Nomor'
+            },
+            {
+                key: 'qris',
+                title: 'PEMBAYARAN QRIS',
+                text: `Scan QRIS di atas.
+
+Bisa pakai semua e-wallet & M-Banking.`,
+                button: '📋 Salin Nomor'
+            }
+        ]
+
+        if (!global.imgPayment) {
+            throw new Error('global.imgPayment belum dikonfigurasi!')
+        }
+
+        for (const item of paymentData) {
+            const imageUrl = global.imgPayment[item.key]
+
+            if (!imageUrl || typeof imageUrl !== 'string') {
+                throw new Error(`Gambar ${item.key} belum tersedia di global.imgPayment`)
+            }
+
+            if (!/^https?:\/\//i.test(imageUrl)) {
+                throw new Error(`URL gambar ${item.key} tidak valid`)
+            }
+
+            item.image = imageUrl
+        }
+
+        const preparedMedia = await Promise.all(
+            paymentData.map(async (item) => {
+                const media = await prepareWAMessageMedia(
+                    {
+                        image: {
+                            url: item.image
+                        }
+                    },
+                    {
+                        upload: lenwy.waUploadToServer
+                    }
+                )
+
+                if (!media?.imageMessage) {
+                    throw new Error(`Gagal memproses gambar ${item.key}`)
+                }
+
+                return media.imageMessage
+            })
+        )
+
+        const carousel = new Carousel(lenwy)
+
+        carousel.setBody(
+            `Halo *${pushname}* 👋\n\n` +
+            `Silahkan geser untuk melihat metode pembayaran *${global.botname}*.\n\n` +
+            `Pilih metode pembayaran yang ingin kamu gunakan.`
+        )
+
+        carousel.setFooter(
+            `© ${global.ownername || 'Risa Store'}`
+        )
+
+        paymentData.forEach((item, index) => {
+            const card = {
+                header: {
+                    imageMessage: preparedMedia[index]
+                },
+                body: {
+                    text: `*${item.title}*\n\n${item.text}`
+                },
+                footer: {
+                    text: `Halaman ${index + 1} / ${paymentData.length}`
+                },
+                nativeFlowMessage: {
+                    messageParamsJson: '{}',
+                    buttons: [
+                        {
+                            name: 'quick_reply',
+                            buttonParamsJson: JSON.stringify({
+                                display_text: item.button,
+                                id: `.salin.${item.key}`
+                            })
+                        }
+                    ]
+                }
+            }
+
+            carousel.addCard(card)
+        })
+
+        await carousel.send(from)
+
+    } catch (err) {
+        console.error('[PAYMENT CAROUSEL ERROR]', err)
+
+        await m.reply(
+            `❌ *PAYMENT CAROUSEL ERROR*\n\n` +
+            `Pesan: ${err.message}\n\n` +
+            `Silakan hubungi owner jika masalah berlanjut.`
+        )
+    }
+
+    break
+}
