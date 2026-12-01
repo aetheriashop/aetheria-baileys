@@ -1,7 +1,7 @@
 {
   "name": "aetheria-baileys",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Aetheria Baileys — Custom WhatsApp Web toolkit with interactive button profiles & Jimp 1.6.1",
   "keywords": [
     "whatsapp",
