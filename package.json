@@ -1,7 +1,7 @@
 {
-  "name": "@aetheriashop/aetheria-baileys",
+  "name": "aetheria-baileys",
   "type": "module",
-  "version": "7.0.0-rc25.16",
+  "version": "1.0.0",
   "description": "Aetheria Baileys — Custom WhatsApp Web toolkit with interactive button profiles & Jimp 1.6.1",
   "keywords": [
     "whatsapp",
@@ -21,8 +21,6 @@
     "WAProto/**/*",
     "engine-requirements.js",
     "README.md",
-    "CLARISSA-BAILEYS-RC25.md",
-    "MIGRASI-CLARISSA-BAILEYS-RC25.md",
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
